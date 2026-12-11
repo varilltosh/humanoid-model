@@ -1,0 +1,9 @@
+outputs/*
+!outputs/.gitkeep
+assets/*
+!assets/.gitkeep
+videos/*
+!videos/.gitkeep
+__pycache__/
+*.pyc
+*.tar

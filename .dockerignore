@@ -1,0 +1,6 @@
+outputs/
+assets/
+videos/
+**/__pycache__/
+*.pyc
+*.tar

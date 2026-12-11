@@ -1,0 +1,43 @@
+# Video in -> SuperMimic + dancing_humanoid tracker trained -> best ONNX of each + metric table out.
+#
+#   1. put the video in ./videos/                     (e.g. videos/dance.mp4)
+#   2. put the licensed body models in ./assets/      assets/smplx/SMPLX_{NEUTRAL,MALE,FEMALE}.npz
+#                                                     assets/smpl/SMPL_{NEUTRAL,MALE,FEMALE}.pkl
+#      (GVHMR weights are downloaded into assets/gvhmr_checkpoints/ on the first run)
+#   3. VIDEO=dance.mp4 docker compose up --build
+#
+# Results: outputs/<video name>/results/{compare.md, supermimic/policy.onnx, tracker/policy.onnx}.
+# Rerunning the same command continues where it stopped. Runs as uid:gid 1000:1000; if 'id -u' differs, add HOST_UID=$(id -u) HOST_GID=$(id -g).
+# Options (env, see train.sh): NAME STEPS SM_ITERS SM_ENVS SM_MAX_HOURS SM_EVAL_LAST TRACKER_ITERS TRACKER_ENVS
+#   TRACKER_SEED TRACKER_EVAL_EVERY EVAL_WORKERS ALLOW_MOTION_FAIL PREVIEW
+services:
+  train:
+    build: .
+    image: humanoid_model:latest
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    shm_size: 8gb
+    volumes:
+      - ./videos:/in:ro
+      - ./assets:/assets
+      - ./outputs:/out
+    environment:
+      STEPS: ${STEPS:-}
+      SM_ITERS: ${SM_ITERS:-}
+      SM_ENVS: ${SM_ENVS:-}
+      SM_MAX_HOURS: ${SM_MAX_HOURS:-}
+      SM_EVAL_LAST: ${SM_EVAL_LAST:-}
+      TRACKER_ITERS: ${TRACKER_ITERS:-}
+      TRACKER_ENVS: ${TRACKER_ENVS:-}
+      TRACKER_SEED: ${TRACKER_SEED:-}
+      TRACKER_EVAL_EVERY: ${TRACKER_EVAL_EVERY:-}
+      EVAL_WORKERS: ${EVAL_WORKERS:-}
+      ALLOW_MOTION_FAIL: ${ALLOW_MOTION_FAIL:-}
+      PREVIEW: ${PREVIEW:-}
+    command: ["/opt/humanoid_model/pipeline/run.sh", "/in/${VIDEO:-}", "${NAME:-}"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu, compute, utility, graphics]
