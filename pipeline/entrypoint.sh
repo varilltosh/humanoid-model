@@ -12,7 +12,7 @@ if [ ! -s "$G/gvhmr/gvhmr_siga24_release.ckpt" ] || [ ! -s "$G/hmr2/epoch=10-ste
   if mkdir -p "$G" 2>/dev/null && [ -w "$G" ]; then
     echo "[entrypoint] GVHMR weights missing: downloading into assets/gvhmr_checkpoints (~5 GB, first run only)"
     FETCH_DIR=$G bash /opt/humanoid_model/pipeline/fetch_gvhmr_weights.sh || {
-      echo "[entrypoint] download failed (Google Drive limits scripted downloads). Download in a browser:" >&2
+      echo "[entrypoint] download failed (Hugging Face mirror and Google Drive). Rerun to resume, or download in a browser:" >&2
       echo "  https://drive.google.com/drive/folders/1eebJ13FUEXrKBawHpJroW0sNSxLjh9xD" >&2
       echo "  and put gvhmr/gvhmr_siga24_release.ckpt hmr2/epoch=10-step=25000.ckpt vitpose/vitpose-h-multi-coco.pth yolo/yolov8x.pt under assets/gvhmr_checkpoints/" >&2
       exit 1; }

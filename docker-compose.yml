@@ -4,12 +4,12 @@
 #   2. put the licensed body models in ./assets/      assets/smplx/SMPLX_{NEUTRAL,MALE,FEMALE}.npz
 #                                                     assets/smpl/SMPL_{NEUTRAL,MALE,FEMALE}.pkl
 #      (GVHMR weights are downloaded into assets/gvhmr_checkpoints/ on the first run)
-#   3. VIDEO=dance.mp4 docker compose up --build
+#   3. VIDEO=dance.mp4 docker compose up --build      (or set VIDEO and the options below in .env: cp .env.example .env)
 #
 # Results: outputs/<video name>/results/{compare.md, supermimic/policy.onnx, tracker/policy.onnx}.
 # Rerunning the same command continues where it stopped. Runs as uid:gid 1000:1000; if 'id -u' differs, add HOST_UID=$(id -u) HOST_GID=$(id -g).
-# Options (env, see train.sh): NAME STEPS SM_ITERS SM_ENVS SM_MAX_HOURS SM_EVAL_LAST TRACKER_ITERS TRACKER_ENVS
-#   TRACKER_SEED TRACKER_EVAL_EVERY EVAL_WORKERS ALLOW_MOTION_FAIL PREVIEW
+# Options (env, see train.sh): METHOD (both | ppo | supermimic) NAME STEPS SM_ITERS SM_ENVS SM_MAX_HOURS SM_EVAL_LAST TRACKER_ITERS TRACKER_ENVS
+#   TRACKER_SEED TRACKER_EVAL_EVERY EVAL_WORKERS ALLOW_MOTION_FAIL PREVIEW GPU (which GPU, 0) GPU_MEM_PCT (88)
 services:
   train:
     build: .
@@ -21,6 +21,7 @@ services:
       - ./assets:/assets
       - ./outputs:/out
     environment:
+      METHOD: ${METHOD:-}
       STEPS: ${STEPS:-}
       SM_ITERS: ${SM_ITERS:-}
       SM_ENVS: ${SM_ENVS:-}
@@ -33,11 +34,12 @@ services:
       EVAL_WORKERS: ${EVAL_WORKERS:-}
       ALLOW_MOTION_FAIL: ${ALLOW_MOTION_FAIL:-}
       PREVIEW: ${PREVIEW:-}
+      GPU_MEM_PCT: ${GPU_MEM_PCT:-}
     command: ["/opt/humanoid_model/pipeline/run.sh", "/in/${VIDEO:-}", "${NAME:-}"]
     deploy:
       resources:
         reservations:
           devices:
             - driver: nvidia
-              count: all
+              device_ids: ["${GPU:-0}"]   # the pipeline trains on one GPU; GPU=1 picks the second (see nvidia-smi -L)
               capabilities: [gpu, compute, utility, graphics]

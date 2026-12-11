@@ -15,7 +15,7 @@
 #
 # Options (env): OUT_DIR (./outputs)  ASSETS_DIR (./assets)  GVHMR_CKPT_DIR SMPLX_DIR SMPL_DIR (override single folders)
 #   IMAGE (humanoid_model:latest)  IMAGE_TAR (load the image from this file if missing)  BUILD=1 (rebuild)
-#   STEPS ("motion supermimic tracker compare")
+#   METHOD (both | ppo | supermimic)  STEPS ("motion supermimic tracker compare", overrides METHOD)  GPU_MEM_PCT (88)
 #   SM_ITERS (14000)  SM_ENVS (auto from GPU memory)  SM_MAX_HOURS (6)  SM_EVAL_LAST (4)
 #   TRACKER_ITERS (4000)  TRACKER_ENVS (auto)  TRACKER_SEED (42)  TRACKER_EVAL_EVERY (1000)
 #   EVAL_WORKERS (CPU count - 4)  ALLOW_MOTION_FAIL (0)  PREVIEW (1)
@@ -71,7 +71,7 @@ add_models "$SMPLX_DIR" /assets/smplx SMPLX_NEUTRAL.npz SMPLX_MALE.npz SMPLX_FEM
 add_models "$SMPL_DIR" /assets/smpl SMPL_NEUTRAL.pkl SMPL_MALE.pkl SMPL_FEMALE.pkl
 
 envs=()
-for v in STEPS SM_ITERS SM_ENVS SM_MAX_HOURS SM_EVAL_LAST TRACKER_ITERS TRACKER_ENVS TRACKER_SEED TRACKER_EVAL_EVERY \
+for v in METHOD GPU_MEM_PCT STEPS SM_ITERS SM_ENVS SM_MAX_HOURS SM_EVAL_LAST TRACKER_ITERS TRACKER_ENVS TRACKER_SEED TRACKER_EVAL_EVERY \
          EVAL_WORKERS ALLOW_MOTION_FAIL PREVIEW; do
   [ -n "${!v:-}" ] && envs+=(-e "$v=${!v}")
 done
